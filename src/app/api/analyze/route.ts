@@ -33,6 +33,9 @@ export async function POST(request: Request) {
     if (err instanceof Anthropic.RateLimitError) {
       return fail("Too many scans at once. Wait a few seconds and try again.", 429);
     }
+    if (err instanceof Anthropic.BadRequestError && /credit balance/i.test(err.message)) {
+      return fail("The AI account is out of credit. Add credits in the Claude Console under Plans & Billing.", 402);
+    }
     if (err instanceof Anthropic.APIError) {
       console.error("Claude API error", err.status, err.message);
       return fail("The AI service had a problem. Try again.", 502);
