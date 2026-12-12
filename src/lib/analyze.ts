@@ -1,18 +1,36 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { MENU } from "./menu";
 import type { DishLeftover } from "./types";
 
+// Gemini Flash is on Google AI Studio's free tier. Override with GEMINI_MODEL.
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+
+// JSON schema Gemini must follow, and the matching Zod check on what comes back.
+const RESPONSE_SCHEMA = {
+  type: "object",
+  properties: {
+    plate_empty: { type: "boolean" },
+    dishes: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          dish_id: { type: "string", enum: [...MENU.map((d) => d.id), "other"] },
+          leftover_fraction: { type: "number" },
+        },
+        required: ["dish_id", "leftover_fraction"],
+      },
+    },
+    note: { type: "string" },
+  },
+  required: ["plate_empty", "dishes", "note"],
+};
+
 const PlateSchema = z.object({
   plate_empty: z.boolean(),
-  dishes: z.array(
-    z.object({
-      dish_id: z.string(),
-      leftover_fraction: z.number(),
-    }),
-  ),
+  dishes: z.array(z.object({ dish_id: z.string(), leftover_fraction: z.number() })),
   note: z.string(),
 });
 
@@ -30,39 +48,35 @@ Set plate_empty to true if no meaningful food is left.
 note: one short sentence describing what was left, for the kitchen staff.
 If the image is not a plate of food, set plate_empty to true, return no dishes, and say so in note.`;
 
-let client: Anthropic | null = null;
+export class MissingKeyError extends Error {}
+
+let client: GoogleGenAI | null = null;
 function getClient() {
-  client ??= new Anthropic();
+  if (!process.env.GEMINI_API_KEY) throw new MissingKeyError("GEMINI_API_KEY is not set");
+  client ??= new GoogleGenAI({});
   return client;
 }
 
 export type MediaType = "image/jpeg" | "image/png" | "image/webp";
 
 export async function analyzePlate(base64: string, mediaType: MediaType) {
-  const response = await getClient().beta.messages.parse({
-    model: "claude-opus-5-5",
-    max_tokens: 4000,
-    // If a safety classifier declines, the API retries on a fallback model.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort: "low", format: betaZodOutputFormat(PlateSchema) },
-    system: SYSTEM,
-    messages: [
-      {
-        role: "user",
-        content: [
-          { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
-          { type: "text", text: "Analyse the leftovers on this returned plate." },
-        ],
-      },
+  const interaction = await getClient().interactions.create({
+    model: MODEL,
+    system_instruction: SYSTEM,
+    input: [
+      { type: "image", data: base64, mime_type: mediaType },
+      { type: "text", text: "Analyse the leftovers on this returned plate." },
     ],
+    generation_config: { thinking_level: "low" },
+    response_format: { type: "text", mime_type: "application/json", schema: RESPONSE_SCHEMA },
   });
 
-  if (response.stop_reason === "refusal") {
-    throw new Error("The AI declined to analyse this image. Try another photo.");
+  let parsed: z.infer<typeof PlateSchema>;
+  try {
+    parsed = PlateSchema.parse(JSON.parse(interaction.output_text ?? ""));
+  } catch {
+    throw new Error("The AI response could not be read. Try again.");
   }
-  const parsed = response.parsed_output;
-  if (!parsed) throw new Error("The AI response could not be read. Try again.");
 
   const known = new Set(MENU.map((d) => d.id));
   const dishes: DishLeftover[] = parsed.dishes

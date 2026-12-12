@@ -11,14 +11,14 @@ Indian college messes cook for hundreds of students per meal, and a large share 
 ## What it does
 
 1. **Scan.** Staff set today's menu once, then photograph each returned plate (a phone on a stand above the counter works).
-2. **Measure.** Claude (vision) identifies every dish left on the plate and estimates how much of a serving remains. Staff can correct any estimate with a slider before saving.
+2. **Measure.** Google Gemini (vision) identifies every dish left on the plate and estimates how much of a serving remains. Staff can correct any estimate with a slider before saving.
 3. **Report.** The kitchen report shows grams wasted per plate, projected kg/day, ₹/month and CO₂/month, the strongest weekday pattern ("Rajma comes back 48% uneaten on Tuesdays"), and a per-dish *cook less next week* table with the money it saves.
 4. **Export.** Every scan downloads as CSV for before/after analysis.
 
 ## How it's built
 
 - **Next.js 16** (App Router, TypeScript, Tailwind CSS 4)
-- **Claude Opus 5.5 vision** via `@anthropic-ai/sdk`, with structured outputs (Zod schema) so each plate returns clean JSON: dish id + leftover fraction
+- **Google Gemini Flash vision** via `@google/genai`, with a JSON response schema (checked again with Zod) so each plate returns clean JSON: dish id + leftover fraction. Runs on Google AI Studio's free tier
 - Waste maths in `src/lib/stats.ts`: grams = serving weight × leftover fraction; per-dish waste rate is measured across every plate where that dish was served; recommended cut = 80% of measured waste (keeps a buffer for seconds)
 - Scans are stored in the browser (localStorage), so a pilot needs no account or database
 - The dashboard opens with clearly labelled **sample data** until the first real plate is scanned
@@ -27,8 +27,8 @@ Indian college messes cook for hundreds of students per meal, and a large share 
 src/
   app/page.tsx            kitchen report
   app/scan/page.tsx       plate scanner
-  app/api/analyze/route.ts  photo -> Claude -> leftovers JSON
-  lib/analyze.ts          Claude prompt + schema
+  app/api/analyze/route.ts  photo -> Gemini -> leftovers JSON
+  lib/analyze.ts          Gemini prompt + schema
   lib/stats.ts            waste, cost, CO2, recommendations, patterns
   lib/menu.ts             menu, serving sizes, costs (edit for your mess)
 ```
@@ -37,7 +37,7 @@ src/
 
 ```bash
 npm install
-ant auth login        # or: export ANTHROPIC_API_KEY=...
+echo 'GEMINI_API_KEY=your-key-here' > .env.local   # free key from aistudio.google.com
 npm run dev
 ```
 

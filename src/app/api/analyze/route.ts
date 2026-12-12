@@ -1,9 +1,10 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { analyzePlate, type MediaType } from "@/lib/analyze";
+import { ApiError } from "@google/genai";
+import { analyzePlate, MissingKeyError, type MediaType } from "@/lib/analyze";
 import type { AnalyzeResponse } from "@/lib/types";
 
 const ALLOWED: MediaType[] = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 4 * 1024 * 1024;
+const NO_KEY = "The AI service is not configured. Put GEMINI_API_KEY in .env.local, then restart the server.";
 
 function fail(error: string, status: number) {
   return Response.json({ ok: false, error } satisfies AnalyzeResponse, { status });
@@ -27,21 +28,19 @@ export async function POST(request: Request) {
     const result = await analyzePlate(base64, file.type as MediaType);
     return Response.json({ ok: true, ...result } satisfies AnalyzeResponse);
   } catch (err) {
-    if (err instanceof Anthropic.AuthenticationError) {
-      return fail("The AI service is not configured. Run `ant auth login` or set ANTHROPIC_API_KEY, then restart the server.", 503);
-    }
-    if (err instanceof Anthropic.RateLimitError) {
-      return fail("Too many scans at once. Wait a few seconds and try again.", 429);
-    }
-    if (err instanceof Anthropic.BadRequestError && /credit balance/i.test(err.message)) {
-      return fail("The AI account is out of credit. Add credits in the Claude Console under Plans & Billing.", 402);
-    }
-    if (err instanceof Anthropic.APIError) {
-      console.error("Claude API error", err.status, err.message);
+    if (err instanceof MissingKeyError) return fail(NO_KEY, 503);
+    if (err instanceof ApiError) {
+      console.error("Gemini API error", err.status, err.message);
+      if (err.status === 400 && /api key/i.test(err.message)) {
+        return fail("The Gemini API key was rejected. Check GEMINI_API_KEY in .env.local.", 503);
+      }
+      if (err.status === 401 || err.status === 403) {
+        return fail("The Gemini API key was rejected. Check GEMINI_API_KEY in .env.local.", 503);
+      }
+      if (err.status === 429) {
+        return fail("Too many scans for the free tier right now. Wait a minute and try again.", 429);
+      }
       return fail("The AI service had a problem. Try again.", 502);
-    }
-    if (err instanceof Error && /credentials|api key|apiKey|authToken/i.test(err.message)) {
-      return fail("The AI service is not configured. Run `ant auth login` or set ANTHROPIC_API_KEY, then restart the server.", 503);
     }
     console.error(err);
     return fail(err instanceof Error ? err.message : "Analysis failed.", 500);
