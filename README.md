@@ -4,6 +4,8 @@
 
 Built for **Arbiter Hacks V1, Theme Track: Rethinking Waste**.
 
+**Live demo:** https://platewise-d4ii.onrender.com (free hosting: the first visit after a quiet spell takes about 50 seconds to wake up)
+
 ## The waste problem (Theme Track paragraph)
 
 Indian college messes cook for hundreds of students per meal, and a large share of that food comes back on plates and goes in the bin. Kitchens cook the same quantities every week because nobody measures *which* dishes come back and *when*. PlateWise targets this cooked-food plate waste. It measures waste per plate in grams, per dish and per weekday, and turns that into a concrete "cook X kg less" number for each dish. We measure success by weighing the mess's food-waste bin for one week before and one week after the kitchen follows PlateWise's suggestions: the target is **at least 20% less food wasted per student-meal**, with no rise in complaints about food running out. PlateWise's own grams-per-plate trend gives a daily check between weigh-ins.
