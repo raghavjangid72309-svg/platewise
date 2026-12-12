@@ -116,7 +116,10 @@ export function summarize(scans: PlateScan[], platesPerMeal: number) {
     dishStats,
     insight,
     trend,
-    savingsPerMonth: dishStats.reduce((s, d) => s + d.savePerMeal, 0) * mealsPerDay * 30,
+    // A dish only saves money on the meals where it is actually served.
+    savingsPerMonth: plates
+      ? dishStats.reduce((s, d) => s + d.savePerMeal * (d.servedCount / plates), 0) * mealsPerDay * 30
+      : 0,
   };
 }
 
