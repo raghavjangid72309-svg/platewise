@@ -41,6 +41,10 @@ export function summarize(scans: PlateScan[], platesPerMeal: number) {
   const gPerPlate = plates ? (totalKg / plates) * 1000 : 0;
   const costPerPlate = plates ? totalCost / plates : 0;
   const emptyPlates = scans.filter((s) => s.dishes.length === 0).length;
+  // Food served per plate (all dishes on the menu), to show waste as a share of the plate.
+  const servedGPerPlate = plates
+    ? (scans.reduce((sum, x) => sum + x.served.reduce((a, id) => a + (DISH_BY_ID[id]?.portionKg ?? 0), 0), 0) / plates) * 1000
+    : 0;
 
   const meals = new Set(scans.map((s) => `${s.takenAt.slice(0, 10)}|${s.meal}`)).size;
   const mealsPerDay = meals && plates ? meals / Math.max(1, new Set(scans.map((s) => s.takenAt.slice(0, 10))).size) : 2;
@@ -109,6 +113,7 @@ export function summarize(scans: PlateScan[], platesPerMeal: number) {
     plates,
     totalKg,
     gPerPlate,
+    servedGPerPlate,
     cleanPlateShare: plates ? emptyPlates / plates : 0,
     projectedKgPerDay,
     projectedCostPerMonth,

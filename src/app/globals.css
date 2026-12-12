@@ -1,47 +1,91 @@
 @import "tailwindcss";
 
 :root {
-  --cream: #f6f1e7;
-  --paper: #fffdf8;
-  --ink: #1f2a1e;
-  --muted: #5d665a;
-  --line: #e3dccd;
-  --turmeric: #d99a1e;
-  --chili: #b5482e;
-  --leaf: #3b6e3a;
+  --ink: #0e0d16;
+  --navy: #1d1b2c;
+  --terra: #a53a26;
+  --mustard: #8a580e;
+  --leaf: #1f4d36;
+  --coral: #f2533a;
+  --peach: #ffd2c6;
+  --soft: #c5c3d6;
+  --snow: #f2f1fa;
+  --gold: #ffb24d;
 }
 
 @theme inline {
-  --color-cream: var(--cream);
-  --color-paper: var(--paper);
   --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-turmeric: var(--turmeric);
-  --color-chili: var(--chili);
+  --color-navy: var(--navy);
+  --color-terra: var(--terra);
+  --color-mustard: var(--mustard);
   --color-leaf: var(--leaf);
-  --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-fraunces);
+  --color-coral: var(--coral);
+  --color-peach: var(--peach);
+  --color-soft: var(--soft);
+  --color-snow: var(--snow);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-nunito);
 }
 
 body {
-  background: var(--cream);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--snow);
 }
 
 .num {
   font-variant-numeric: tabular-nums;
 }
 
+/* A full-width colour section with centred content. */
+.band {
+  padding: 4rem 1.375rem;
+}
+.band-inner {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.75rem 1.375rem;
+  font-weight: 600;
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  transition: transform 150ms ease, background 150ms ease;
+}
+.pill:hover {
+  transform: translateY(-1px);
+}
+.pill:active {
+  transform: translateY(1px);
+}
+.pill-light {
+  background: #fff;
+  color: var(--navy);
+}
+
+input[type="range"] {
+  accent-color: var(--coral);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .grow-x {
     transform-origin: left;
-    animation: grow-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: grow-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
   .grow-y {
     transform-origin: bottom;
-    animation: grow-y 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: grow-y 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .ring-arc {
+    animation: ring 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes ring { from { stroke-dasharray: 0 277; } }
