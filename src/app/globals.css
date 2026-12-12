@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f6f1e7;
+  --paper: #fffdf8;
+  --ink: #1f2a1e;
+  --muted: #5d665a;
+  --line: #e3dccd;
+  --turmeric: #d99a1e;
+  --chili: #b5482e;
+  --leaf: #3b6e3a;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-turmeric: var(--turmeric);
+  --color-chili: var(--chili);
+  --color-leaf: var(--leaf);
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-fraunces);
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grow-x {
+    transform-origin: left;
+    animation: grow-x 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .grow-y {
+    transform-origin: bottom;
+    animation: grow-y 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
